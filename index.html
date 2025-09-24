@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dino Adventure - Enhanced Edition</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Arial', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stars {
+      position: fixed;
+      width: 50%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 30%;
+      opacity: 0.8;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    .game-container {
+      position: relative;
+      width: 100%;
+      max-width: 800px;
+      height: 400px;
+      border: 3px solid #2c3e50;
+      background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 70%, #228B22 100%);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    }
+
+    .clouds {
+      position: absolute;
+      width: 50%;
+      height: 80%;
+      overflow: hidden;
+      color: lightcyan;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255,255,255,0.8);
+      border-radius: 50px;
+      opacity: 0.7;
+      animation: moveCloud linear infinite;
+    }
+
+    @keyframes moveCloud {
+      0% { left: 100%; }
+      100% { left: -150px; }
+    }
+
+    .ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 30px;
+      background: linear-gradient(to right, #8B4513, #A0522D);
+      border-top: 3px solid #176a27;
+    }
+
+    .dino {
+      position: absolute;
+      bottom: 30px;
+      left: 60px;
+      width: 50px;
+      height: 55px;
+      background: linear-gradient(45deg, #895b4a, #F7931E);
+      border-radius: 10px;
+      border: 3px solid #D2691E;
+      transition: all 0.1s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .dino::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      width: 8px;
+      height: 8px;
+      background: black;
+      border-radius: 50%;
+      box-shadow: 20px 0 0 black;
+    }
+
+    .dino::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 10px;
+      width: 15px;
+      height: 15px;
+      background: #D2691E;
+      border-radius: 50%;
+      box-shadow: 25px 0 0 #D2691E;
+    }
+
+    .jump {
+      animation: jump 0.6s ease-out;
+    }
+
+
+    .jump {
+  animation: jump 0.6s ease-out;
+}
+
+.jump::before, .jump::after {
+  transition: transform 0.6s;
+}
+
+.jump {
+  transform: scaleY(0.8) rotate(10deg);}
+
+
+    @keyframes jump {
+      0% { bottom: 30px; transform: rotate(0deg); }
+      25% { bottom: 80px; transform: rotate(-5deg); }
+      50% { bottom: 140px; transform: rotate(0deg); }
+      75% { bottom: 80px; transform: rotate(5deg); }
+      100% { bottom: 30px; transform: rotate(0deg); }
+    }
+
+    .obstacle {
+      position: absolute;
+      bottom: 30px;
+      left: 100%;
+      animation: moveObstacle linear infinite;
+    }
+
+    .cactus {
+      width: 26px;
+      height: 45px;
+      background: linear-gradient(to top, #030a03, #32CD32);
+      border-radius: 3px 14px 5px 5px;
+      border: 2px solid #006400;
+    }
+
+     /* .cactus::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: -8px;
+      width: 10px;
+      height: 15px;
+      background: linear-gradient(to top, #228B22, #32CD32);
+      border-radius: 10px;
+      border: 2px solid #006400;
+    } */
+
+    /* .cactus::after {
+      content: '';
+      position: absolute;
+      top: 15px;
+      right: -8px;
+      width: 12px;
+      height: 10px;
+      background: linear-gradient(to top, #228B22, #32CD32);
+      border-radius: 8px;
+      border: 2px solid #006400;
+    } */ */
+
+    .rock {
+      width: 30px;
+      height: 35px;
+      background: linear-gradient(45deg, #696969, #A9A9A9);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      border: 2px solid #2F4F4F;
+    }
+
+    .bird {
+      width: 25px;
+      height: 25px;
+      background: linear-gradient(45deg, #8B4513, #DEB887);
+      border-radius: 50%;
+      border: 2px solid #654321;
+      bottom: 120px;
+    }
+
+    .bird::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 10px;
+      width: 25px;
+      height: 15px;
+      background: #000000;
+      border-radius: 50%;
+      animation: flap 0.3s infinite alternate;
+    }
+
+    .bird::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      right: 10px;
+      width: 25px;
+      height: 15px;
+      background: hsl(0, 0%, 0%);
+      border-radius: 50%;
+      animation: flap 0.3s infinite alternate-reverse;
+    }
+
+    @keyframes flap {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(45deg); }
+    }
+
+    @keyframes moveObstacle {
+      0% { left: 100%; }
+      100% { left: -60px; }
+    }
+
+    .power-up {
+      position: absolute;
+      bottom: 80px;
+      left: 100%;
+      width: 20px;
+      height: 25px;
+      background: radial-gradient(circle, #FFD700, #FFA500);
+      border-radius: 50%;
+      border: 3px solid #FF8C00;
+      animation: moveObstacle linear infinite, pulse 0.5s infinite alternate;
+      box-shadow: 0 0 15px #FFD700;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.2); }
+    }
+
+    .game-over {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.9);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      display: none;
+      border: 3px solid #FF6B6B;
+    }
+
+    .game-over h2 {
+      font-size: 2.5rem;
+      color: #FF6B6B;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .restart-btn {
+      margin-top: 15px;
+      padding: 12px 25px;
+      font-size: 1.1rem;
+      background: linear-gradient(45deg, #4ECDC4, #44A08D);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(138, 126, 126, 0.4);
+    }
+
+    .hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgb(220, 215, 215);
+      padding: 15px;
+      border-radius: 10px;
+      color: #1f1a1a;
+      font-size: 1.1rem;
+      min-width: 250px;
+      border: 2px solid #4ECDC4;
+    }
+
+    .level-indicator {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+      padding: 10px 20px;
+      border-radius: 20px;
+      color: white;
+      font-weight: bold;
+      border: 2px solid white;
+      animation: levelGlow 2s infinite alternate;
+    }
+
+    @keyframes levelGlow {
+      0% { box-shadow: 0 0 5px rgba(255,255,255,0.5); }
+      100% { box-shadow: 0 0 20px rgba(255,255,255,0.8); }
+    }
+
+    .combo-indicator {
+      position: absolute;
+      top: 80px;
+      right: 15px;
+      background: rgba(255,215,0,0.9);
+      padding: 8px 15px;
+      border-radius: 15px;
+      color: #8B4513;
+      font-weight: bold;
+      display: none;
+      animation: comboShake 0.5s ease-in-out;
+    }
+
+    @keyframes comboShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .speed-lines {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .speed-line {
+      position: absolute;
+      height: 2px;
+      background: rgba(255,255,255,0.6);
+      animation: speedLine 0.5s linear infinite;
+    }
+
+    @keyframes speedLine {
+      0% { left: 100%; width: 100px; }
+      100% { left: -100px; width: 50px; }
+    }
+
+    .instructions {
+      position: absolute;
+      bottom: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      text-align: center;
+      font-size: 0.9rem;
+      background: rgba(0,0,0,0.7);
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+
+    .pause-btn {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  background: linear-gradient(45deg, #f39c12, #e67e22);
+  color: white;
+  font-weight: bold;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+}
+
+.pause-btn:hover {
+  background: linear-gradient(45deg, #e67e22, #d35400);
+}
+
+
+    @keyframes jump {
+      0%   { bottom: 30px; transform: scaleY(1) rotate(0deg); }
+      25%  { bottom: 80px; transform: scaleY(0.9) rotate(-5deg); }
+      50%  { bottom: 140px; transform: scaleY(1) rotate(0deg); }
+      75%  { bottom: 80px; transform: scaleY(0.95) rotate(5deg); }
+      100% { bottom: 30px; transform: scaleY(1) rotate(0deg); }
+    }
+
+  </style>
+
+ 
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  
+  <div class="game-container">
+    <div class="clouds" id="clouds"></div>
+    <div class="speed-lines" id="speedLines"></div>
+    
+    <div class="hud">
+      <div>Score: <span id="score">0</span></div>
+      <div>High Score: <span id="highScore">0</span></div>
+      <div>Lives: <span id="lives">3</span> ❤️</div>
+      <div>Power-ups: <span id="powerUps">0</span> ⭐</div>
+    </div>
+    
+    <div class="level-indicator">
+      Level <span id="level">1</span>
+    </div>
+    
+    <div class="combo-indicator" id="comboIndicator">
+      Combo x<span id="comboCount">0</span>!
+    </div>
+    
+    <div class="dino" id="dino"></div>
+    <div class="ground"></div>
+    
+    <div class="game-over" id="gameOver">
+      <h2>Game Over!</h2>
+      <div style="color: white; margin: 10px 0;">
+        Final Score: <span id="finalScore">0</span><br>
+        Level Reached: <span id="finalLevel">1</span>
+      </div>
+      <button class="restart-btn" id="restartBtn">Play Again</button>
+    </div>
+
+    
+    <button class="pause-btn" id="pauseBtn">⏸ Pause</button>
+    
+    <div class="instructions">
+      Press SPACEBAR to jump • Collect golden power-ups for extra lives • Avoid obstacles to increase combo!
+    </div>
+  </div>
+
+  <script>
+    const dino = document.getElementById('dino');
+    const gameContainer = document.querySelector('.game-container');
+    const gameOverScreen = document.getElementById('gameOver');
+    const restartBtn = document.getElementById('restartBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const livesEl = document.getElementById('lives');
+    const powerUpsEl = document.getElementById('powerUps');
+    const levelEl = document.getElementById('level');
+    const finalScoreEl = document.getElementById('finalScore');
+    const finalLevelEl = document.getElementById('finalLevel');
+    const comboIndicator = document.getElementById('comboIndicator');
+    const comboCountEl = document.getElementById('comboCount');
+    const speedLines = document.getElementById('speedLines');
+    const clouds = document.getElementById('clouds');
+    const stars = document.getElementById('stars');
+
+    let isPaused = false;
+    let gameInterval;
+
+    let gameState = {
+      score: 0,
+      highScore: parseInt(localStorage.getItem('dinoHighScore')) || 0,
+      lives: 3,
+      powerUps: 0,
+      level: 1,
+      combo: 0,
+      isGameOver: false,
+      obstacles: [],
+      powerUpItems: [],
+      gameSpeed: 2,
+      lastObstacleTime: 0,
+      lastPowerUpTime: 0,
+      invulnerable: false
+    };
+
+    
+    highScoreEl.textContent = gameState.highScore;
+    createStars();
+    createClouds();
+
+    function createStars() {
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.width = star.style.height = Math.random() * 3 + 1 + 'px';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        stars.appendChild(star);
+      }
+    }
+
+    function createClouds() {
+      for (let i = 0; i < 3; i++) {
+        const cloud = document.createElement('div');
+        cloud.className = 'cloud';
+        cloud.style.width = Math.random() * 80 + 60 + 'px';
+        cloud.style.height = Math.random() * 40 + 30 + 'px';
+        cloud.style.top = Math.random() * 100 + 'px';
+        cloud.style.animationDuration = (Math.random() * 10 + 15) + 's';
+        cloud.style.animationDelay = Math.random() * 5 + 's';
+        clouds.appendChild(cloud);
+      }
+    }
+
+    function createSpeedLine() {
+      const line = document.createElement('div');
+      line.className = 'speed-line';
+      line.style.top = Math.random() * 300 + 'px';
+      speedLines.appendChild(line);
+      
+      setTimeout(() => line.remove(), 500);
+    }
+
+    function jump() {
+      if (!dino.classList.contains('jump') && !gameState.isGameOver) {
+        dino.classList.add('jump');
+        setTimeout(() => dino.classList.remove('jump'), 600);
+      }
+    }
+
+    function createObstacle() {
+      const obstacle = document.createElement('div');
+      obstacle.className = 'obstacle';
+      
+      const obstacleTypes = ['cactus', 'rock', 'bird'];
+      const randomType = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+      obstacle.classList.add(randomType);
+
+      
+      if (randomType === 'rock') {
+        obstacle.style.animationDuration = (4 - gameState.gameSpeed * 0.3) + 's';
+      } else if (randomType === 'bird') {
+        obstacle.style.animationDuration = (3 - gameState.gameSpeed * 0.2) + 's';
+        obstacle.style.bottom = (Math.random() * 80 + 100) + 'px'; // random height
+      } else {
+        obstacle.style.animationDuration = (3 - gameState.gameSpeed * 0.3) + 's';
+      }
+
+      gameContainer.appendChild(obstacle);
+      gameState.obstacles.push(obstacle);
+
+      setTimeout(() => {
+        if (obstacle.parentNode) {
+          obstacle.remove();
+          gameState.obstacles = gameState.obstacles.filter(obs => obs !== obstacle);
+        }
+      }, 6000);
+    }
+
+    function createPowerUp() {
+      const powerUp = document.createElement('div');
+      powerUp.className = 'power-up';
+      powerUp.style.animationDuration = (3 - gameState.gameSpeed * 0.3) + 's';
+      gameContainer.appendChild(powerUp);
+      gameState.powerUpItems.push(powerUp);
+
+      setTimeout(() => {
+        if (powerUp.parentNode) {
+          powerUp.remove();
+          gameState.powerUpItems = gameState.powerUpItems.filter(p => p !== powerUp);
+        }
+      }, 5000);
+    }
+
+    function checkCollisions() {
+      const dinoRect = dino.getBoundingClientRect();
+      const gameRect = gameContainer.getBoundingClientRect();
+
+      gameState.obstacles.forEach((obstacle, index) => {
+        const obstacleRect = obstacle.getBoundingClientRect();
+        
+        if (dinoRect.left < obstacleRect.right &&
+            dinoRect.right > obstacleRect.left &&
+            dinoRect.top < obstacleRect.bottom &&
+            dinoRect.bottom > obstacleRect.top) {
+          
+          if (!gameState.invulnerable) {
+            gameState.lives--;
+            gameState.combo = 0;
+            updateHUD();
+            
+            gameState.invulnerable = true;
+            dino.style.opacity = '0.5';
+            
+            setTimeout(() => {
+              gameState.invulnerable = false;
+              dino.style.opacity = '1';
+            }, 1500);
+            
+            if (gameState.lives <= 0) {
+              endGame();
+            }
+          }
+          
+          obstacle.remove();
+          gameState.obstacles.splice(index, 1);
+        }
+      });
+
+      gameState.powerUpItems.forEach((powerUp, index) => {
+        const powerUpRect = powerUp.getBoundingClientRect();
+        
+        if (dinoRect.left < powerUpRect.right &&
+            dinoRect.right > powerUpRect.left &&
+            dinoRect.top < powerUpRect.bottom &&
+            dinoRect.bottom > powerUpRect.top) {
+          
+          gameState.powerUps++;
+          gameState.lives = Math.min(gameState.lives + 1, 5);
+          gameState.score += 50;
+          updateHUD();
+          
+          powerUp.remove();
+          gameState.powerUpItems.splice(index, 1);
+        }
+      });
+    }
+
+    function updateHUD() {
+      scoreEl.textContent = gameState.score;
+      livesEl.textContent = gameState.lives;
+      powerUpsEl.textContent = gameState.powerUps;
+      levelEl.textContent = gameState.level;
+      
+      if (gameState.combo > 5) {
+        comboCountEl.textContent = gameState.combo;
+        comboIndicator.style.display = 'block';
+        comboIndicator.style.animation = 'comboShake 0.5s ease-in-out';
+      } else {
+        comboIndicator.style.display = 'none';
+      }
+      
+      if (gameState.score > gameState.highScore) {
+        gameState.highScore = gameState.score;
+        localStorage.setItem('dinoHighScore', gameState.highScore);
+        highScoreEl.textContent = gameState.highScore;
+      }
+    }
+
+    function updateLevel() {
+      const newLevel = Math.floor(gameState.score / 200) + 1;
+      if (newLevel > gameState.level) {
+        gameState.level = newLevel;
+        gameState.gameSpeed = Math.min(gameState.gameSpeed + 0.2, 7);
+      }
+    }
+
+    function startGame() {
+      clearInterval(gameInterval);
+      gameState = {
+        score: 0,
+        lives: 3,
+        powerUps: 0,
+        level: 1,
+        combo: 0,
+        isGameOver: false,
+        obstacles: [],
+        powerUpItems: [],
+        gameSpeed: 2,
+        lastObstacleTime: 0,
+        lastPowerUpTime: 0,
+        invulnerable: false,
+        highScore: gameState.highScore
+      };
+      
+      document.querySelectorAll('.obstacle, .power-up').forEach(el => el.remove());
+      
+      gameOverScreen.style.display = 'none';
+      dino.style.opacity = '1';
+      updateHUD();
+      
+      gameInterval = setInterval(() => {
+        if (!gameState.isGameOver && !isPaused) {
+          gameState.score += Math.floor(gameState.gameSpeed);
+          gameState.combo++;
+          
+          updateLevel();
+          updateHUD();
+          checkCollisions();
+          
+          
+          if (Date.now() - gameState.lastObstacleTime > (2500 - gameState.level * 80) + Math.random() * 800) {
+            createObstacle();
+            gameState.lastObstacleTime = Date.now();
+          }
+          
+          if (Date.now() - gameState.lastPowerUpTime > 8000 && Math.random() < 0.3) {
+            createPowerUp();
+            gameState.lastPowerUpTime = Date.now();
+          }
+          
+          if (gameState.level > 3 && Math.random() < 0.3) {
+            createSpeedLine();
+          }
+        }
+      }, 100);
+    }
+
+    function endGame() {
+      gameState.isGameOver = true;
+      clearInterval(gameInterval);
+      
+      finalScoreEl.textContent = gameState.score;
+      finalLevelEl.textContent = gameState.level;
+      gameOverScreen.style.display = 'block';
+      
+      document.querySelectorAll('.obstacle, .power-up').forEach(el => {
+        el.style.animationPlayState = 'paused';
+      });
+    }
+
+    
+    function togglePause() {
+      isPaused = !isPaused;
+      pauseBtn.textContent = isPaused ? '▶ Resume' : '⏸ Pause';
+      document.querySelectorAll('.obstacle, .power-up, .cloud, .star').forEach(el => {
+        el.style.animationPlayState = isPaused ? 'paused' : 'running';
+      });
+    }
+
+    
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === ' ') {
+        e.preventDefault();
+        if (gameState.isGameOver) {
+          startGame();
+        } else {
+          jump();
+        }
+      }
+    });
+
+    restartBtn.addEventListener('click', startGame);
+    pauseBtn.addEventListener('click', togglePause);
+
+    gameContainer.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (gameState.isGameOver) {
+        startGame();
+      } else {
+        jump();
+      }
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
